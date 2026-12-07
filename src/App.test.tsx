@@ -1,8 +1,20 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { legalDocuments } from "@/data/legal";
 import { dashboards, rag, workflows } from "@/data/site";
+
+// jsdom does not implement scrolling.
+const scrollTo = vi.fn();
+const scrollIntoView = vi.fn();
+window.scrollTo = scrollTo;
+Element.prototype.scrollIntoView = scrollIntoView;
+
+beforeEach(() => {
+  scrollTo.mockClear();
+  scrollIntoView.mockClear();
+});
 
 function renderAt(path: string) {
   window.history.pushState({}, "", path);
@@ -21,6 +33,7 @@ describe("application routes", () => {
     ["/workflows", "Autonomous workflows"],
     ["/saas", "SaaS applications"],
     ["/contact", "Let’s talk about the work"],
+    ["/legal", "Terms, privacy, and data protection"],
   ])("renders %s", (path, heading) => {
     renderAt(path);
 
@@ -53,6 +66,29 @@ describe("navigation and contact", () => {
     expect(screen.getByLabelText("Name")).toBeRequired();
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
     expect(screen.getByLabelText("Message")).toBeRequired();
+  });
+
+  it("opens the legal page from the footer, scrolled to the top", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+
+    await user.click(screen.getByRole("link", { name: "Terms & Privacy" }));
+
+    for (const doc of legalDocuments) {
+      expect(screen.getByRole("heading", { level: 2, name: doc.title })).toBeInTheDocument();
+    }
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+
+    await user.click(screen.getByRole("link", { name: "Privacy Policy" }));
+    expect(scrollIntoView.mock.contexts[0]).toHaveAttribute("id", "privacy");
+  });
+
+  it("links the contact form to the legal page without losing the draft", () => {
+    renderAt("/contact");
+
+    const link = screen.getByRole("link", { name: /data protection notice/ });
+    expect(link).toHaveAttribute("href", "/legal");
+    expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("opens the digital assistant from any page", async () => {
