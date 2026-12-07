@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { ExternalLink, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,6 +75,18 @@ export default function Contact() {
               <Button type="submit" size="lg">
                 <Mail /> Send message
               </Button>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                We keep your message private and never sell your data. By sending it, you acknowledge our{" "}
+                <Link
+                  className="text-primary underline underline-offset-4"
+                  to="/legal"
+                  target="_blank"
+                  aria-label="terms, privacy, and data protection notice (opens in a new tab)"
+                >
+                  terms, privacy, and data protection notice
+                </Link>
+                . Please leave out sensitive information.
+              </p>
             </form>
           </CardContent>
         </Card>

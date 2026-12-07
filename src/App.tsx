@@ -10,6 +10,7 @@ import Workflows from "@/pages/Workflows";
 import SaaS from "@/pages/SaaS";
 import Contact from "@/pages/Contact";
 import Mission from "@/pages/Mission";
+import Legal from "@/pages/Legal";
 import NotFound from "@/pages/NotFound";
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
           <Route path="/workflows" element={<Workflows />} />
           <Route path="/saas" element={<SaaS />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/legal" element={<Legal />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
